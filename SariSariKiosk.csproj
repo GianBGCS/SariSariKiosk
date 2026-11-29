@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net8.0-windows</TargetFramework>
+		<UseWindowsForms>true</UseWindowsForms>
+		<Nullable>disable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<RootNamespace>SariSariKiosk</RootNamespace>
+		<AssemblyName>SariSariKiosk</AssemblyName>
+		<ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- copy sprites + optional pixel font next to the .exe -->
+		<None Update="Assets\**\*.*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+	</ItemGroup>
+
+</Project>
