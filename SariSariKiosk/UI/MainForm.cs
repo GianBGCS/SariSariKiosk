@@ -1,113 +1,56 @@
+using System.ComponentModel;
 using SariSariKiosk.Data;
 using SariSariKiosk.Models;
 
 namespace SariSariKiosk.UI;
 
-public class MainForm : Form
+public partial class MainForm : Form
 {
-    readonly DataStore _store = DataStore.Load();
+    DataStore _store;
     readonly List<CartItem> _cart = new();
-
-    readonly StoreHeader _header = new();
-    readonly FlowLayoutPanel _shelf = new();
-    readonly ListView _list = new();
-    readonly LcdPanel _lcd = new();
+    readonly CheckoutService _checkoutService;
     string _cash = "";
-
-    // Typeable text box for the checkout
-    TextBox _cashBox;
 
     public MainForm()
     {
-        Text = "Sari-Sari Kiosk";
-        StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1366, 768);
-        MinimumSize = new Size(1100, 650);
-        BackColor = PixelTheme.WoodDark;
-        DoubleBuffered = true;
-        KeyPreview = true;
-        KeyDown += OnKey;
+        InitializeComponent();
 
-        BuildHeader();
-        BuildBody();
+        // Designer shouldn't try to touch the DB.
+        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+
+        _store = DataStore.Load();
+        _checkoutService = new CheckoutService(_store);
+        _header.StoreName = _store.StoreName;
+
+        PopulateBills();
+        PopulateNumpad();
+        WireEvents();
         RebuildShelf();
         Refresh_();
     }
 
-    // ---------- layout ----------
-    void BuildHeader()
-    {
-        _header.Dock = DockStyle.Top;
-        _header.Height = 130;
-        _header.StoreName = _store.StoreName;
+    // ---------- wiring ----------
 
-        var utang = new PixelButton { Text = "CREDIT LIST", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(190, 46) };
-        var presyo = new PixelButton { Text = "PRICES", FaceColor = PixelTheme.Blue, TextColor = Color.White, Size = new Size(150, 46) };
-        utang.Click += (_, _) => { using var f = new UtangForm(_store); f.ShowDialog(this); };
-        presyo.Click += (_, _) =>
+    void WireEvents()
+    {
+        KeyDown += OnKey;
+
+        _btnUtang.Click += (_, _) => { using var f = new UtangForm(_store); f.ShowDialog(this); };
+        _btnPrices.Click += (_, _) =>
         {
             using var f = new PriceForm(_store);
-            if (f.ShowDialog(this) == DialogResult.OK) { RebuildShelf(); }
+            if (f.ShowDialog(this) == DialogResult.OK) RebuildShelf();
         };
-        _header.Controls.Add(utang);
-        _header.Controls.Add(presyo);
-        _header.Resize += (_, _) =>
-        {
-            int y = _header.Height - 62;
-            presyo.Location = new Point(_header.Width - presyo.Width - 20, y);
-            utang.Location = new Point(presyo.Left - utang.Width - 12, y);
-        };
-        Controls.Add(_header);
-    }
+        _btnSales.Click += (_, _) => { using var f = new SalesHistoryForm(_store); f.ShowDialog(this); };
 
-    void BuildBody()
-    {
-        var body = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            ColumnCount = 3,
-            RowCount = 1,
-            Padding = new Padding(10),
-            BackColor = PixelTheme.WoodDark
-        };
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29));
-        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        _header.Resize += (_, _) => LayoutHeaderButtons();
+        LayoutHeaderButtons();
 
-        body.Controls.Add(BuildShelfPanel(), 0, 0);
-        body.Controls.Add(BuildListahanPanel(), 1, 0);
-        body.Controls.Add(BuildComputerPanel(), 2, 0);
-        Controls.Add(body);
-        body.BringToFront(); // fill area under the docked header
-    }
+        _btnPlus.Click += (_, _) => ChangeQty(+1);
+        _btnMinus.Click += (_, _) => ChangeQty(-1);
+        _btnRemove.Click += (_, _) => RemoveSelected();
+        _btnClear.Click += (_, _) => ClearAll();
 
-    Control BuildShelfPanel()
-    {
-        var p = new PixelPanel { Dock = DockStyle.Fill, Face = PixelTheme.Wood, Title = "SHELF", Padding = new Padding(12, 44, 12, 12), Margin = new Padding(4) };
-        _shelf.Dock = DockStyle.Fill;
-        _shelf.AutoScroll = true;
-        _shelf.WrapContents = true;
-        _shelf.BackColor = PixelTheme.WoodLite;
-        p.Controls.Add(_shelf);
-        return p;
-    }
-
-    Control BuildListahanPanel()
-    {
-        var p = new PixelPanel { Dock = DockStyle.Fill, Face = PixelTheme.Paper, Title = "CART", Padding = new Padding(12, 44, 12, 12), Margin = new Padding(4) };
-        _list.Dock = DockStyle.Fill;
-        _list.View = View.Details;
-        _list.FullRowSelect = true;
-        _list.HideSelection = false;
-        _list.MultiSelect = false;
-        _list.HeaderStyle = ColumnHeaderStyle.Nonclickable;
-        _list.BackColor = Color.White;
-        _list.ForeColor = PixelTheme.Ink;
-        _list.Font = new Font("Consolas", 11f, FontStyle.Bold);
-        _list.BorderStyle = BorderStyle.FixedSingle;
-        _list.Columns.Add("ITEM", 150);
-        _list.Columns.Add("QTY", 50, HorizontalAlignment.Center);
-        _list.Columns.Add("PRICE", 90, HorizontalAlignment.Right);
         _list.Resize += (_, _) =>
         {
             int w = _list.ClientSize.Width;
@@ -116,47 +59,6 @@ public class MainForm : Form
             _list.Columns[0].Width = Math.Max(80, w - 50 - 92);
         };
 
-        var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 56, BackColor = PixelTheme.Paper, Padding = new Padding(0, 8, 0, 0) };
-        var plus = new PixelButton { Text = "+", FaceColor = PixelTheme.Green, TextColor = Color.White, Size = new Size(54, 44), Margin = new Padding(0, 0, 6, 0) };
-        var minus = new PixelButton { Text = "-", FaceColor = PixelTheme.Yellow, Size = new Size(54, 44), Margin = new Padding(0, 0, 6, 0) };
-        var remove = new PixelButton { Text = "REMOVE", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(90, 44), Margin = new Padding(0, 0, 6, 0) };
-        var clear = new PixelButton { Text = "CLEAR", FaceColor = PixelTheme.WoodDark, TextColor = Color.White, Size = new Size(80, 44) };
-        plus.Click += (_, _) => ChangeQty(+1);
-        minus.Click += (_, _) => ChangeQty(-1);
-        remove.Click += (_, _) => RemoveSelected();
-        clear.Click += (_, _) => ClearAll();
-        bar.Controls.AddRange(new Control[] { plus, minus, remove, clear });
-
-        p.Controls.Add(_list);
-        p.Controls.Add(bar);
-        return p;
-    }
-
-    Control BuildComputerPanel()
-    {
-        var p = new PixelPanel { Dock = DockStyle.Fill, Face = Color.FromArgb(120, 130, 150), Title = "REGISTER", Padding = new Padding(12, 44, 12, 12), Margin = new Padding(4) };
-
-        var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, BackColor = Color.Transparent };
-        t.RowStyles.Add(new RowStyle(SizeType.Absolute, 130));  // lcd
-        t.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));   // quick bills
-        t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));   // numpad
-        t.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));   // exact / clear
-        t.RowStyles.Add(new RowStyle(SizeType.Absolute, 108));  // pay / utang
-
-        _lcd.Dock = DockStyle.Fill;
-        _lcd.Margin = new Padding(0, 0, 0, 6);
-        t.Controls.Add(_lcd, 0, 0);
-
-        // Typeable cash box overlay
-        _cashBox = new TextBox
-        {
-            Font = PixelTheme.Pixel(12, FontStyle.Bold),
-            BackColor = PixelTheme.LcdBg,
-            ForeColor = PixelTheme.LcdInk,
-            BorderStyle = BorderStyle.None,
-            TextAlign = HorizontalAlignment.Right,
-            Visible = false
-        };
         _cashBox.TextChanged += (_, _) => { _cash = _cashBox.Text; Refresh_(SelectedIndex); };
         _cashBox.KeyDown += (_, e) =>
         {
@@ -164,14 +66,13 @@ public class MainForm : Form
             if (e.KeyCode == Keys.Escape) { _cashBox.Visible = false; e.SuppressKeyPress = true; }
         };
         _cashBox.LostFocus += (_, _) => _cashBox.Visible = false;
-        _lcd.Controls.Add(_cashBox);
 
         _lcd.Resize += (_, _) => PositionCashBox();
         _lcd.MouseClick += (_, e) =>
         {
             int rowH = (_lcd.Height - 12) / 3;
             int row = (e.Y - 6) / Math.Max(1, rowH);
-            if (row == 1)   // CASH row
+            if (row == 1)
             {
                 _cashBox.Text = _cash;
                 PositionCashBox();
@@ -182,71 +83,69 @@ public class MainForm : Form
             }
         };
 
-        // quick bills
-        var bills = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1 };
-        for (int i = 0; i < 5; i++) bills.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20));
+        _btnExact.Click += (_, _) => { _cash = Total().ToString("0.##"); _cashBox.Text = _cash; Refresh_(); };
+        _btnClearCash.Click += (_, _) => { _cash = ""; _cashBox.Text = _cash; Refresh_(); };
+        _btnPay.Click += (_, _) => Pay();
+        _btnCredit.Click += (_, _) => PutOnTab();
+    }
+
+    void LayoutHeaderButtons()
+    {
+        int y = _header.Height - 62;
+        _btnSales.Location = new Point(_header.Width - _btnSales.Width - 20, y);
+        _btnPrices.Location = new Point(_btnSales.Left - _btnPrices.Width - 12, y);
+        _btnUtang.Location = new Point(_btnPrices.Left - _btnUtang.Width - 12, y);
+    }
+
+    void PopulateBills()
+    {
         foreach (var (amt, idx) in new[] { 20, 50, 100, 500, 1000 }.Select((a, i) => (a, i)))
         {
-            var b = new PixelButton { Text = amt.ToString(), Dock = DockStyle.Fill, Margin = new Padding(2), FaceColor = PixelTheme.Paper };
-            b.Font = PixelTheme.Pixel(8, FontStyle.Bold);
+            var b = new PixelButton
+            {
+                Text = amt.ToString(),
+                Dock = DockStyle.Fill,
+                Margin = new Padding(2),
+                FaceColor = PixelTheme.Paper,
+                Font = PixelTheme.Pixel(8, FontStyle.Bold)
+            };
             int v = amt;
-            b.Click += (_, _) => { _cash = v.ToString(); if (_cashBox != null) _cashBox.Text = _cash; Refresh_(); };
-            bills.Controls.Add(b, idx, 0);
+            b.Click += (_, _) => { _cash = v.ToString(); _cashBox.Text = _cash; Refresh_(); };
+            _billsRow.Controls.Add(b, idx, 0);
         }
-        t.Controls.Add(bills, 0, 1);
+    }
 
-        // numpad
-        var pad = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 4 };
-        for (int i = 0; i < 3; i++) pad.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
-        for (int i = 0; i < 4; i++) pad.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+    void PopulateNumpad()
+    {
+        for (int i = 0; i < 3; i++) _numpad.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33f));
+        for (int i = 0; i < 4; i++) _numpad.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
         string[] keys = { "7", "8", "9", "4", "5", "6", "1", "2", "3", ".", "0", "<" };
         for (int i = 0; i < keys.Length; i++)
         {
             string k = keys[i];
-            var b = new PixelButton { Text = k, Dock = DockStyle.Fill, Margin = new Padding(2), FaceColor = Color.FromArgb(235, 235, 235) };
-            b.Font = PixelTheme.Pixel(14, FontStyle.Bold);
+            var b = new PixelButton
+            {
+                Text = k,
+                Dock = DockStyle.Fill,
+                Margin = new Padding(2),
+                FaceColor = Color.FromArgb(235, 235, 235),
+                Font = PixelTheme.Pixel(14, FontStyle.Bold)
+            };
             b.Click += (_, _) => PressKey(k);
-            pad.Controls.Add(b, i % 3, i / 3);
+            _numpad.Controls.Add(b, i % 3, i / 3);
         }
-        t.Controls.Add(pad, 0, 2);
-
-        // exact / clear
-        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        var exact = new PixelButton { Text = "EXACT", Dock = DockStyle.Fill, Margin = new Padding(2), FaceColor = PixelTheme.Blue, TextColor = Color.White };
-        var clr = new PixelButton { Text = "C", Dock = DockStyle.Fill, Margin = new Padding(2), FaceColor = PixelTheme.Yellow };
-        exact.Click += (_, _) => { _cash = Total().ToString("0.##"); if (_cashBox != null) _cashBox.Text = _cash; Refresh_(); };
-        clr.Click += (_, _) => { _cash = ""; if (_cashBox != null) _cashBox.Text = _cash; Refresh_(); };
-        row.Controls.Add(exact, 0, 0);
-        row.Controls.Add(clr, 1, 0);
-        t.Controls.Add(row, 0, 3);
-
-        // pay / utang
-        var act = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-        act.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
-        act.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
-        var pay = new PixelButton { Text = "PAY", Dock = DockStyle.Fill, Margin = new Padding(2, 6, 2, 2), FaceColor = PixelTheme.Green, TextColor = Color.White };
-        var utang = new PixelButton { Text = "CREDIT", Dock = DockStyle.Fill, Margin = new Padding(2, 6, 2, 2), FaceColor = PixelTheme.Red, TextColor = Color.White };
-        pay.Font = PixelTheme.Pixel(12, FontStyle.Bold);
-        pay.Click += (_, _) => Pay();
-        utang.Click += (_, _) => PutOnTab();
-        act.Controls.Add(pay, 0, 0);
-        act.Controls.Add(utang, 1, 0);
-        t.Controls.Add(act, 0, 4);
-
-        p.Controls.Add(t);
-        return p;
     }
 
     void PositionCashBox()
     {
+        if (_lcd.Width == 0 || _lcd.Height == 0) return;
         int rowH = (_lcd.Height - 12) / 3;
         int y = 6 + 1 * rowH;
-        _cashBox.SetBounds(70, y + 2, _lcd.Width - 80, rowH - 4);
+        _cashBox.SetBounds(70, y + 2, Math.Max(40, _lcd.Width - 80), Math.Max(10, rowH - 4));
     }
 
     // ---------- shelf ----------
+
     void RebuildShelf()
     {
         _shelf.SuspendLayout();
@@ -260,7 +159,8 @@ public class MainForm : Form
         _shelf.ResumeLayout();
     }
 
-    // ---------- listahan / cart ----------
+    // ---------- cart ----------
+
     void AddToCart(Product p)
     {
         var item = _cart.FirstOrDefault(c => c.Name == p.Name && c.Price == p.Price);
@@ -329,7 +229,8 @@ public class MainForm : Form
         _lcd.SetValues(Total(), Cash());
     }
 
-    // ---------- computer ----------
+    // ---------- numpad ----------
+
     void PressKey(string k)
     {
         if (k == "<") { if (_cash.Length > 0) _cash = _cash[..^1]; }
@@ -341,11 +242,11 @@ public class MainForm : Form
         {
             if (_cash.Length >= 9) return;
             int dot = _cash.IndexOf('.');
-            if (dot >= 0 && _cash.Length - dot > 2) return; // max 2 decimals
+            if (dot >= 0 && _cash.Length - dot > 2) return;
             if (_cash == "0") _cash = "";
             _cash += k;
         }
-        if (_cashBox != null) _cashBox.Text = _cash; // Keep textbox synced with numpad
+        if (_cashBox != null) _cashBox.Text = _cash;
         Refresh_(SelectedIndex);
     }
 
@@ -359,19 +260,33 @@ public class MainForm : Form
         }
     }
 
+    // ---------- pay / credit (OOP Updated) ----------
+
     void Pay()
     {
         if (_cart.Count == 0) { MessageBox.Show("The cart is empty.", "Pay"); return; }
-        decimal total = Total(), cash = Cash();
-        if (cash < total)
+        decimal cash = Cash();
+
+        if (cash < Total())
         {
-            MessageBox.Show($"Short by {PixelTheme.Peso(total - cash)}.", "Pay");
+            MessageBox.Show($"Short by {PixelTheme.Peso(Total() - cash)}.", "Pay");
             return;
         }
-        decimal change = cash - total;
-        int no = _store.NextReceiptNo();
-        string text = ReceiptBuilder.Build(_store.StoreName, no, _cart, total, cash, change);
+
+        // 1. Create the CashTransaction (Derived Class)
+        var tx = new CashTransaction
+        {
+            Items = _cart,
+            Cash = cash
+        };
+
+        // 2. Pass it to the service to process (Polymorphism)
+        var sale = _checkoutService.Checkout(tx);
+
+        // 3. Show receipt
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, sale.Cash, sale.Change);
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
+
         NewTransaction();
     }
 
@@ -381,18 +296,23 @@ public class MainForm : Form
         using var d = new EntryDialog("ADD TO CREDIT", _store.Customers.Select(c => c.Name), true, false, false);
         if (d.ShowDialog(this) != DialogResult.OK) return;
 
-        decimal total = Total();
-        string name = d.CustomerName;
-        var cust = _store.Customers.FirstOrDefault(c => c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
-        if (cust == null) { cust = new Customer { Name = name }; _store.Customers.Add(cust); }
-
         string note = string.Join(", ", _cart.Select(c => $"{c.Qty}x {c.Name}"));
-        cust.Entries.Add(new UtangEntry { Amount = total, Note = note });
-        int no = _store.NextReceiptNo();
-        _store.Save();
 
-        string text = ReceiptBuilder.Build(_store.StoreName, no, _cart, total, 0, 0, $"Customer: {cust.Name}");
+        // 1. Create the CreditTransaction (Derived Class)
+        var tx = new CreditTransaction
+        {
+            Items = _cart,
+            CustomerName = d.CustomerName,
+            Note = note
+        };
+
+        // 2. Pass it to the service to process (Polymorphism)
+        var sale = _checkoutService.Checkout(tx);
+
+        // 3. Show receipt
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, 0, 0, $"Customer: {sale.CustomerName}");
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
+
         NewTransaction();
     }
 }
