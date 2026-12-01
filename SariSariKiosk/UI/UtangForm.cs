@@ -3,7 +3,7 @@ using SariSariKiosk.Models;
 
 namespace SariSariKiosk.UI;
 
-/// <summary>Utang list: customers, their balances and history.</summary>
+/// <summary>Credit list: customers, their balances and history.</summary>
 public class UtangForm : Form
 {
     readonly DataStore _store;
@@ -14,7 +14,7 @@ public class UtangForm : Form
     public UtangForm(DataStore store)
     {
         _store = store;
-        Text = "Utang List";
+        Text = "Credit List";
         StartPosition = FormStartPosition.CenterParent;
         Size = new Size(960, 640);
         MinimumSize = new Size(820, 520);
@@ -22,8 +22,11 @@ public class UtangForm : Form
 
         var title = new Label
         {
-            Text = "UTANG LIST", Dock = DockStyle.Top, Height = 50,
-            Font = PixelTheme.Pixel(14, FontStyle.Bold), ForeColor = PixelTheme.Yellow,
+            Text = "CREDIT LIST",
+            Dock = DockStyle.Top,
+            Height = 50,
+            Font = PixelTheme.Pixel(14, FontStyle.Bold),
+            ForeColor = PixelTheme.Yellow,
             Padding = new Padding(14, 14, 0, 0)
         };
 
@@ -44,9 +47,9 @@ public class UtangForm : Form
         _entries.GridLines = true;
         _entries.BackColor = PixelTheme.Paper;
         _entries.Font = new Font("Consolas", 11f, FontStyle.Bold);
-        _entries.Columns.Add("PETSA", 150);
-        _entries.Columns.Add("DETALYE", 250);
-        _entries.Columns.Add("HALAGA", 110, HorizontalAlignment.Right);
+        _entries.Columns.Add("DATE", 150);
+        _entries.Columns.Add("DETAILS", 250);
+        _entries.Columns.Add("AMOUNT", 110, HorizontalAlignment.Right);
 
         _balance.Dock = DockStyle.Bottom;
         _balance.Height = 44;
@@ -61,10 +64,10 @@ public class UtangForm : Form
         right.Controls.Add(_balance);
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 66, Padding = new Padding(10, 10, 0, 0), BackColor = PixelTheme.Wood };
-        var addUtang = new PixelButton { Text = "+ UTANG", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(150, 44) };
-        var pay = new PixelButton { Text = "BAYAD", FaceColor = PixelTheme.Green, TextColor = Color.White, Size = new Size(140, 44) };
-        var del = new PixelButton { Text = "BURAHIN SUKI", FaceColor = PixelTheme.Yellow, Size = new Size(200, 44) };
-        var close = new PixelButton { Text = "SARADO", FaceColor = PixelTheme.Blue, TextColor = Color.White, Size = new Size(130, 44) };
+        var addUtang = new PixelButton { Text = "+ CREDIT", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(150, 44) };
+        var pay = new PixelButton { Text = "PAY", FaceColor = PixelTheme.Green, TextColor = Color.White, Size = new Size(140, 44) };
+        var del = new PixelButton { Text = "DELETE CUSTOMER", FaceColor = PixelTheme.Yellow, Size = new Size(200, 44) };
+        var close = new PixelButton { Text = "CLOSE", FaceColor = PixelTheme.Blue, TextColor = Color.White, Size = new Size(130, 44) };
         addUtang.Click += (_, _) => AddUtang();
         pay.Click += (_, _) => AddPayment();
         del.Click += (_, _) => DeleteCustomer();
@@ -102,21 +105,21 @@ public class UtangForm : Form
     {
         _entries.Items.Clear();
         var c = Selected;
-        if (c == null) { _balance.Text = "WALANG UTANG"; return; }
+        if (c == null) { _balance.Text = "NO CREDIT"; return; }
         foreach (var e in c.Entries.OrderByDescending(x => x.Date))
         {
             var li = new ListViewItem(e.Date.ToString("MM/dd/yy hh:mm tt"));
-            li.SubItems.Add(string.IsNullOrEmpty(e.Note) ? (e.Amount < 0 ? "Bayad" : "Utang") : e.Note);
+            li.SubItems.Add(string.IsNullOrEmpty(e.Note) ? (e.Amount < 0 ? "Payment" : "Credit") : e.Note);
             li.SubItems.Add(e.Amount.ToString("N2"));
             li.ForeColor = e.Amount < 0 ? PixelTheme.Green : PixelTheme.Red;
             _entries.Items.Add(li);
         }
-        _balance.Text = $"{c.Name}  -  KABUUANG UTANG: {PixelTheme.Peso(c.Balance)}";
+        _balance.Text = $"{c.Name}  -  TOTAL CREDIT: {PixelTheme.Peso(c.Balance)}";
     }
 
     void AddUtang()
     {
-        using var d = new EntryDialog("BAGONG UTANG", _store.Customers.Select(c => c.Name), true, true, true, Selected?.Name);
+        using var d = new EntryDialog("NEW CREDIT", _store.Customers.Select(c => c.Name), true, true, true, Selected?.Name);
         if (d.ShowDialog(this) != DialogResult.OK) return;
         AddEntry(d.CustomerName, d.Amount, d.Note);
     }
@@ -124,10 +127,10 @@ public class UtangForm : Form
     void AddPayment()
     {
         var c = Selected;
-        if (c == null) { MessageBox.Show("Pumili muna ng suki."); return; }
-        using var d = new EntryDialog($"BAYAD NI {c.Name.ToUpper()}", Array.Empty<string>(), false, true, false);
+        if (c == null) { MessageBox.Show("Please select a customer first."); return; }
+        using var d = new EntryDialog($"PAYMENT FROM {c.Name.ToUpper()}", Array.Empty<string>(), false, true, false);
         if (d.ShowDialog(this) != DialogResult.OK) return;
-        c.Entries.Add(new UtangEntry { Amount = -d.Amount, Note = "Bayad" });
+        c.Entries.Add(new UtangEntry { Amount = -d.Amount, Note = "Payment" });
         _store.Save();
         Refill(c.Name);
     }
@@ -136,8 +139,8 @@ public class UtangForm : Form
     {
         var c = Selected;
         if (c == null) return;
-        string warn = c.Balance > 0 ? $"May utang pa si {c.Name} ({PixelTheme.Peso(c.Balance)}). Burahin pa rin?" : $"Burahin si {c.Name}?";
-        if (MessageBox.Show(warn, "Burahin", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+        string warn = c.Balance > 0 ? $"{c.Name} still owes {PixelTheme.Peso(c.Balance)}. Delete anyway?" : $"Delete {c.Name}?";
+        if (MessageBox.Show(warn, "Delete", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
         _store.Customers.Remove(c);
         _store.Save();
         Refill();

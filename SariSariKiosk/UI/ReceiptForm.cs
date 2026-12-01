@@ -14,9 +14,9 @@ public static class ReceiptBuilder
         var sb = new StringBuilder();
         string line = new string('-', W);
         sb.AppendLine(Center(storeName));
-        sb.AppendLine(Center("SALAMAT PO! BALIK KAYO!"));
+        sb.AppendLine(Center("THANK YOU! COME AGAIN!"));
         sb.AppendLine(line);
-        sb.AppendLine($"Resibo #{receiptNo:D4}");
+        sb.AppendLine($"Receipt #{receiptNo:D4}");
         sb.AppendLine(DateTime.Now.ToString("MMM dd, yyyy  hh:mm tt"));
         sb.AppendLine(line);
         foreach (var i in items)
@@ -28,13 +28,13 @@ public static class ReceiptBuilder
         sb.AppendLine(Two("TOTAL", total.ToString("N2")));
         if (note != null)
         {
-            sb.AppendLine(Two("PAGBABAYAD", "UTANG"));
+            sb.AppendLine(Two("PAYMENT", "CREDIT"));
             sb.AppendLine(note);
         }
         else
         {
-            sb.AppendLine(Two("BAYAD", cash.ToString("N2")));
-            sb.AppendLine(Two("SUKLI", change.ToString("N2")));
+            sb.AppendLine(Two("CASH", cash.ToString("N2")));
+            sb.AppendLine(Two("CHANGE", change.ToString("N2")));
         }
         sb.AppendLine(line);
         sb.AppendLine(Center($"{items.Sum(x => x.Qty)} item(s)"));
@@ -53,7 +53,7 @@ public class ReceiptForm : Form
     public ReceiptForm(string receiptText)
     {
         _text = receiptText;
-        Text = "Resibo";
+        Text = "Receipt";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = MinimizeBox = false;
@@ -73,8 +73,8 @@ public class ReceiptForm : Form
         paper.Controls.Add(lbl);
         Controls.Add(paper);
 
-        var print = new PixelButton { Text = "I-PRINT", FaceColor = PixelTheme.Blue, TextColor = Color.White, Location = new Point(20, 575), Size = new Size(170, 46) };
-        var close = new PixelButton { Text = "SARADO", FaceColor = PixelTheme.Green, TextColor = Color.White, Location = new Point(230, 575), Size = new Size(170, 46) };
+        var print = new PixelButton { Text = "PRINT", FaceColor = PixelTheme.Blue, TextColor = Color.White, Location = new Point(20, 575), Size = new Size(170, 46) };
+        var close = new PixelButton { Text = "CLOSE", FaceColor = PixelTheme.Green, TextColor = Color.White, Location = new Point(230, 575), Size = new Size(170, 46) };
         print.Click += (_, _) => Print();
         close.Click += (_, _) => Close();
         Controls.Add(print); Controls.Add(close);
@@ -92,6 +92,6 @@ public class ReceiptForm : Form
             };
             doc.Print();
         }
-        catch (Exception ex) { MessageBox.Show("Hindi makapag-print:\n" + ex.Message); }
+        catch (Exception ex) { MessageBox.Show("Cannot print:\n" + ex.Message); }
     }
 }

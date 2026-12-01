@@ -1,24 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Gian Carlo\\Documents\\Codes\\SariSariKiosk\\SariSariKiosk.csproj": {}
+    "C:\\Users\\wardc\\source\\repos\\SariSariKiosk\\SariSariKiosk\\SariSariKiosk.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Gian Carlo\\Documents\\Codes\\SariSariKiosk\\SariSariKiosk.csproj": {
+    "C:\\Users\\wardc\\source\\repos\\SariSariKiosk\\SariSariKiosk\\SariSariKiosk.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Gian Carlo\\Documents\\Codes\\SariSariKiosk\\SariSariKiosk.csproj",
+        "projectUniqueName": "C:\\Users\\wardc\\source\\repos\\SariSariKiosk\\SariSariKiosk\\SariSariKiosk.csproj",
         "projectName": "SariSariKiosk",
-        "projectPath": "C:\\Users\\Gian Carlo\\Documents\\Codes\\SariSariKiosk\\SariSariKiosk.csproj",
-        "packagesPath": "C:\\Users\\Gian Carlo\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Gian Carlo\\Documents\\Codes\\SariSariKiosk\\obj\\",
+        "projectPath": "C:\\Users\\wardc\\source\\repos\\SariSariKiosk\\SariSariKiosk\\SariSariKiosk.csproj",
+        "packagesPath": "C:\\Users\\wardc\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\wardc\\source\\repos\\SariSariKiosk\\SariSariKiosk\\obj\\",
         "projectStyle": "PackageReference",
-        "fallbackFolders": [
-          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-        ],
         "configFilePaths": [
-          "C:\\Users\\Gian Carlo\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Users\\wardc\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
         "originalTargetFrameworks": [
@@ -45,7 +41,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.400"
+        "SdkAnalysisLevel": "11.0.100"
       },
       "frameworks": {
         "net8.0-windows": {
@@ -65,19 +61,19 @@
           "downloadDependencies": [
             {
               "name": "Microsoft.AspNetCore.App.Ref",
-              "version": "[8.0.31, 8.0.31]"
+              "version": "[8.0.34, 8.0.34]"
             },
             {
               "name": "Microsoft.NETCore.App.Host.win-x64",
-              "version": "[8.0.31, 8.0.31]"
+              "version": "[8.0.34, 8.0.34]"
             },
             {
               "name": "Microsoft.NETCore.App.Ref",
-              "version": "[8.0.31, 8.0.31]"
+              "version": "[8.0.34, 8.0.34]"
             },
             {
               "name": "Microsoft.WindowsDesktop.App.Ref",
-              "version": "[8.0.31, 8.0.31]"
+              "version": "[8.0.34, 8.0.34]"
             }
           ],
           "frameworkReferences": {
@@ -88,7 +84,7 @@
               "privateAssets": "none"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

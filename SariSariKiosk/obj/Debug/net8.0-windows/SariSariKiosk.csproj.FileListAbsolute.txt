@@ -1,33 +1,60 @@
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\argentina_corned_beef.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\bear_brand.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\century_tuna.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\cooking_oil.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\datu_puti_vinegar.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\kopiko.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\ligo_sardines.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\lucky_me_pancit_canton.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\mentos.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\palmolive.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\pepper.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\safeguard.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\salt.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\silver_swan_soy_sauce.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\surf.png
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.exe
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.deps.json
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.runtimeconfig.json
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.dll
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.pdb
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.GeneratedMSBuildEditorConfig.editorconfig
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.AssemblyInfoInputs.cache
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.AssemblyInfo.cs
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.csproj.CoreCompileInputs.cache
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.dll
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\refint\SariSariKiosk.dll
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.pdb
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.genruntimeconfig.cache
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\ref\SariSariKiosk.dll
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSari.51EA13BF.Up2Date
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.UI.EntryDialog.resources
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.UI.MainForm.resources
-C:\Users\Gian Carlo\Documents\Codes\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.csproj.GenerateResource.cache
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\argentina_corned_beef.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\bear_brand.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\century_tuna.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\cooking_oil.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\datu_puti_vinegar.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\kopiko.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\ligo_sardines.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\lucky_me_pancit_canton.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\mentos.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\palmolive.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\pepper.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\safeguard.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\salt.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\silver_swan_soy_sauce.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\surf.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.exe
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.deps.json
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.runtimeconfig.json
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.runtimeconfig.dev.json
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.dll
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\SariSariKiosk.pdb
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.UI.EntryDialog.resources
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.UI.MainForm.resources
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.csproj.GenerateResource.cache
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.AssemblyInfoInputs.cache
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.AssemblyInfo.cs
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.csproj.CoreCompileInputs.cache
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.sourcelink.json
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.dll
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\refint\SariSariKiosk.dll
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.pdb
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSariKiosk.genruntimeconfig.cache
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\ref\SariSariKiosk.dll
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\obj\Debug\net8.0-windows\SariSari.51EA13BF.Up2Date
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\ajinomoto.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\ariel.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\c2_apple.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\chippy.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\coca_cola.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\colgate.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\downy.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\hansel.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\head_and_shoulders.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\knorr_sinigang.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\magic_flakes.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\magic_sarap.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\mama_sitas.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\marlboro.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\nips.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\nova.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\presto_creams.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\rc_cola.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\red_horse.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\skyflakes.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\sprite.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\ufc_banana_ketchup.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\zonrox.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\fudgee_barr.png
+C:\Users\wardc\source\repos\SariSariKiosk\SariSariKiosk\bin\Debug\net8.0-windows\Assets\products\mang_tomas.png

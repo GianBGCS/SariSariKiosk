@@ -33,7 +33,7 @@ public class EntryDialog : Form
 
         if (askName)
         {
-            AddLabel("PANGALAN NG SUKI", ref y);
+            AddLabel("CUSTOMER NAME", ref y);
             _name.DropDownStyle = ComboBoxStyle.DropDown;
             _name.Items.AddRange(existingNames.Cast<object>().ToArray());
             _name.Font = PixelTheme.Pixel(10);
@@ -43,21 +43,21 @@ public class EntryDialog : Form
         }
         if (askAmount)
         {
-            AddLabel("HALAGA (P)", ref y);
+            AddLabel("AMOUNT (P)", ref y);
             _amount.Font = PixelTheme.Pixel(10);
             _amount.SetBounds(16, y, 388, 28);
             Controls.Add(_amount); y += 34;
         }
         if (askNote)
         {
-            AddLabel("TALA (optional)", ref y);
+            AddLabel("NOTE (optional)", ref y);
             _note.Font = PixelTheme.Pixel(10);
             _note.SetBounds(16, y, 388, 28);
             Controls.Add(_note); y += 34;
         }
 
         var ok = new PixelButton { Text = "OK", FaceColor = PixelTheme.Green, TextColor = Color.White, Location = new Point(16, y + 6), Size = new Size(120, 40) };
-        var cancel = new PixelButton { Text = "KANSELA", FaceColor = PixelTheme.Red, TextColor = Color.White, Location = new Point(146, y + 6), Size = new Size(140, 40) };
+        var cancel = new PixelButton { Text = "CANCEL", FaceColor = PixelTheme.Red, TextColor = Color.White, Location = new Point(146, y + 6), Size = new Size(140, 40) };
         ok.Click += (_, _) => Accept();
         cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
         Controls.Add(ok); Controls.Add(cancel);
@@ -77,7 +77,7 @@ public class EntryDialog : Form
     {
         if (_askName && CustomerName.Length == 0)
         {
-            MessageBox.Show("Ilagay ang pangalan ng suki.", Text); return;
+            MessageBox.Show("Please enter the customer name.", Text); return;
         }
         if (_askAmount)
         {
@@ -85,7 +85,7 @@ public class EntryDialog : Form
             if (!decimal.TryParse(t, NumberStyles.Number, CultureInfo.CurrentCulture, out var v) &&
                 !decimal.TryParse(t, NumberStyles.Number, CultureInfo.InvariantCulture, out v) || v <= 0)
             {
-                MessageBox.Show("Maglagay ng tamang halaga.", Text); return;
+                MessageBox.Show("Please enter a valid amount.", Text); return;
             }
             Amount = v;
         }

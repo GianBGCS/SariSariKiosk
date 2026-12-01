@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SariSariKiosk")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5656b5e386c1fc2d540b43e5cbf6e0081a9e1960")]
 [assembly: System.Reflection.AssemblyProductAttribute("SariSariKiosk")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SariSariKiosk")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -4,7 +4,7 @@ using SariSariKiosk.Models;
 
 namespace SariSariKiosk.UI;
 
-/// <summary>Change prices / add / remove items in the listahan ng paninda.</summary>
+/// <summary>Change prices / add / remove items in the product list.</summary>
 public class PriceForm : Form
 {
     readonly DataStore _store;
@@ -17,7 +17,7 @@ public class PriceForm : Form
         _list = new BindingList<Product>(store.Products.Select(p => new Product
         { Id = p.Id, Name = p.Name, Price = p.Price, ImageFile = p.ImageFile }).ToList());
 
-        Text = "Listahan ng Paninda / Presyo";
+        Text = "Product List / Prices";
         StartPosition = FormStartPosition.CenterParent;
         Size = new Size(760, 600);
         MinimumSize = new Size(640, 480);
@@ -25,8 +25,11 @@ public class PriceForm : Form
 
         var title = new Label
         {
-            Text = "BAGUHIN ANG PRESYO", Dock = DockStyle.Top, Height = 50,
-            Font = PixelTheme.Pixel(13, FontStyle.Bold), ForeColor = PixelTheme.Yellow,
+            Text = "EDIT PRICES",
+            Dock = DockStyle.Top,
+            Height = 50,
+            Font = PixelTheme.Pixel(13, FontStyle.Bold),
+            ForeColor = PixelTheme.Yellow,
             Padding = new Padding(14, 14, 0, 0)
         };
 
@@ -42,26 +45,28 @@ public class PriceForm : Form
         _grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         _grid.EnableHeadersVisualStyles = false;
         _grid.RowTemplate.Height = 32;
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Name", HeaderText = "PANINDA", Width = 300 });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "Name", HeaderText = "PRODUCT", Width = 300 });
         _grid.Columns.Add(new DataGridViewTextBoxColumn
         {
-            DataPropertyName = "Price", HeaderText = "PRESYO (P)", Width = 140,
+            DataPropertyName = "Price",
+            HeaderText = "PRICE (P)",
+            Width = 140,
             DefaultCellStyle = { Format = "N2", Alignment = DataGridViewContentAlignment.MiddleRight }
         });
-        _grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ImageFile", HeaderText = "LARAWAN", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, ReadOnly = true });
+        _grid.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "ImageFile", HeaderText = "IMAGE", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, ReadOnly = true });
         _grid.DataSource = _list;
-        _grid.DataError += (_, e) => { e.ThrowException = false; MessageBox.Show("Maglagay ng tamang numero para sa presyo."); };
+        _grid.DataError += (_, e) => { e.ThrowException = false; MessageBox.Show("Please enter a valid number for the price."); };
 
         var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 66, Padding = new Padding(10, 10, 0, 0), BackColor = PixelTheme.Wood };
-        var add = new PixelButton { Text = "+ BAGO", FaceColor = PixelTheme.Blue, TextColor = Color.White, Size = new Size(120, 44) };
-        var del = new PixelButton { Text = "- ALISIN", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(130, 44) };
-        var pic = new PixelButton { Text = "LARAWAN", FaceColor = PixelTheme.Yellow, Size = new Size(140, 44) };
-        var save = new PixelButton { Text = "I-SAVE", FaceColor = PixelTheme.Green, TextColor = Color.White, Size = new Size(120, 44) };
+        var add = new PixelButton { Text = "+ NEW", FaceColor = PixelTheme.Blue, TextColor = Color.White, Size = new Size(120, 44) };
+        var del = new PixelButton { Text = "- DELETE", FaceColor = PixelTheme.Red, TextColor = Color.White, Size = new Size(130, 44) };
+        var pic = new PixelButton { Text = "IMAGE", FaceColor = PixelTheme.Yellow, Size = new Size(140, 44) };
+        var save = new PixelButton { Text = "SAVE", FaceColor = PixelTheme.Green, TextColor = Color.White, Size = new Size(120, 44) };
         add.Click += (_, _) => { _list.Add(new Product()); _grid.CurrentCell = _grid.Rows[^1].Cells[0]; _grid.BeginEdit(true); };
         del.Click += (_, _) =>
         {
             if (_grid.CurrentRow == null) return;
-            if (MessageBox.Show("Alisin ang item na ito?", "Alisin", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("Remove this item?", "Remove", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 _list.RemoveAt(_grid.CurrentRow.Index);
         };
         pic.Click += (_, _) => PickImage();
@@ -76,7 +81,7 @@ public class PriceForm : Form
     void PickImage()
     {
         if (_grid.CurrentRow == null) return;
-        using var dlg = new OpenFileDialog { Filter = "Larawan|*.png;*.jpg;*.jpeg;*.bmp;*.gif" };
+        using var dlg = new OpenFileDialog { Filter = "Image|*.png;*.jpg;*.jpeg;*.bmp;*.gif" };
         if (dlg.ShowDialog() != DialogResult.OK) return;
         Directory.CreateDirectory(DataStore.ImagesDir);
         string dest = Path.Combine(DataStore.ImagesDir, Guid.NewGuid().ToString("N") + Path.GetExtension(dlg.FileName));
@@ -90,7 +95,7 @@ public class PriceForm : Form
         _grid.EndEdit();
         if (_list.Any(p => string.IsNullOrWhiteSpace(p.Name)))
         {
-            MessageBox.Show("May item na walang pangalan."); return;
+            MessageBox.Show("An item has no name."); return;
         }
         _store.Products = _list.ToList();
         _store.Save();

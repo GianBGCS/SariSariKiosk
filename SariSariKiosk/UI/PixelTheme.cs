@@ -5,26 +5,22 @@ namespace SariSariKiosk.UI;
 
 public static class PixelTheme
 {
-    public static readonly Color Sky      = Color.FromArgb(120, 200, 240);
-    public static readonly Color Wood     = Color.FromArgb(166, 108, 56);
+    public static readonly Color Sky = Color.FromArgb(120, 200, 240);
+    public static readonly Color Wood = Color.FromArgb(166, 108, 56);
     public static readonly Color WoodLite = Color.FromArgb(205, 150, 88);
     public static readonly Color WoodDark = Color.FromArgb(94, 58, 30);
-    public static readonly Color Paper    = Color.FromArgb(255, 246, 214);
-    public static readonly Color Ink      = Color.FromArgb(40, 26, 18);
-    public static readonly Color Red      = Color.FromArgb(214, 48, 49);
-    public static readonly Color Yellow   = Color.FromArgb(255, 205, 50);
-    public static readonly Color Green    = Color.FromArgb(70, 150, 70);
-    public static readonly Color Blue     = Color.FromArgb(50, 110, 200);
-    public static readonly Color LcdBg    = Color.FromArgb(150, 190, 120);
-    public static readonly Color LcdInk   = Color.FromArgb(30, 50, 25);
+    public static readonly Color Paper = Color.FromArgb(255, 246, 214);
+    public static readonly Color Ink = Color.FromArgb(40, 26, 18);
+    public static readonly Color Red = Color.FromArgb(214, 48, 49);
+    public static readonly Color Yellow = Color.FromArgb(255, 205, 50);
+    public static readonly Color Green = Color.FromArgb(70, 150, 70);
+    public static readonly Color Blue = Color.FromArgb(50, 110, 200);
+    public static readonly Color LcdBg = Color.FromArgb(150, 190, 120);
+    public static readonly Color LcdInk = Color.FromArgb(30, 50, 25);
 
     static PrivateFontCollection _pfc;
     static string _family;
 
-    /// <summary>
-    /// Uses Assets\fonts\PressStart2P-Regular.ttf if you drop it in (free from Google Fonts),
-    /// otherwise falls back to Consolas so the app always runs.
-    /// </summary>
     public static Font Pixel(float size, FontStyle style = FontStyle.Regular)
     {
         if (_family == null)
@@ -54,7 +50,6 @@ public static class PixelTheme
         g.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
     }
 
-    /// <summary>Chunky pixel-style box: dark outline, light top edge, dark bottom edge.</summary>
     public static void Box(Graphics g, Rectangle r, Color fill, int bevel = 4, bool pressed = false)
     {
         using var ink = new SolidBrush(Ink);
@@ -86,7 +81,6 @@ public static class PixelTheme
     public static string Peso(decimal v) => "P" + v.ToString("N2");
 }
 
-/// <summary>Loads product sprites without locking the files.</summary>
 public static class ImageCache
 {
     static readonly Dictionary<string, Image> _cache = new();
@@ -150,7 +144,6 @@ public class PixelButton : Control
     }
 }
 
-/// <summary>Panel with a thick pixel border and optional title tab.</summary>
 public class PixelPanel : Panel
 {
     public Color Face { get; set; } = PixelTheme.Wood;
@@ -179,7 +172,6 @@ public class PixelPanel : Panel
     }
 }
 
-/// <summary>Product card on the shelf: sprite, name and price tag.</summary>
 public class ProductTile : Control
 {
     public Models.Product Product { get; }
@@ -209,7 +201,6 @@ public class ProductTile : Control
         var card = new Rectangle(0, dy, Width, Height - dy);
         PixelTheme.Box(g, card, _hover ? PixelTheme.Paper : Color.FromArgb(240, 228, 190), 6, _down);
 
-        // sprite
         var img = ImageCache.Get(Product.ImageFile);
         var area = new Rectangle(10, 10 + dy, Width - 20, 76);
         if (img != null)
@@ -225,13 +216,11 @@ public class ProductTile : Control
             g.DrawString("?", f, Brushes.Gray, area, sf);
         }
 
-        // name
         using var nf = PixelTheme.Pixel(7, FontStyle.Bold);
         using var ink = new SolidBrush(PixelTheme.Ink);
         using var nsf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
         g.DrawString(Product.Name, nf, ink, new Rectangle(6, 88 + dy, Width - 12, 26), nsf);
 
-        // price tag
         var tag = new Rectangle(14, Height - 26 + dy, Width - 28, 20);
         PixelTheme.Box(g, tag, PixelTheme.Red, 2);
         using var pf = PixelTheme.Pixel(8, FontStyle.Bold);
@@ -240,7 +229,6 @@ public class ProductTile : Control
     }
 }
 
-/// <summary>Green LCD screen of the "automated computer".</summary>
 public class LcdPanel : Control
 {
     string _total = "0.00", _cash = "0.00", _change = "0.00", _status = "";
@@ -255,8 +243,8 @@ public class LcdPanel : Control
         _cash = cash.ToString("N2");
         decimal diff = cash - total;
         if (total == 0) { _change = "0.00"; _status = ""; }
-        else if (diff >= 0) { _change = diff.ToString("N2"); _status = "SUKLI"; }
-        else { _change = (-diff).ToString("N2"); _status = "KULANG"; }
+        else if (diff >= 0) { _change = diff.ToString("N2"); _status = "CHANGE"; }
+        else { _change = (-diff).ToString("N2"); _status = "SHORT"; }
         Invalidate();
     }
 
@@ -281,15 +269,14 @@ public class LcdPanel : Control
             g.DrawString(value, big, ink, r, right);
         }
         Row(0, "TOTAL", _total);
-        Row(1, "BAYAD", _cash);
-        Row(2, string.IsNullOrEmpty(_status) ? "SUKLI" : _status, _change);
+        Row(1, "CASH", _cash);
+        Row(2, string.IsNullOrEmpty(_status) ? "CHANGE" : _status, _change);
     }
 }
 
-/// <summary>Sari-sari store front: striped awning + wooden sign.</summary>
 public class StoreHeader : Panel
 {
-    public string StoreName { get; set; } = "TINDAHAN";
+    public string StoreName { get; set; } = "Tindahan ni Ate Yesha";
     public StoreHeader() { DoubleBuffered = true; SetStyle(ControlStyles.ResizeRedraw, true); }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -298,13 +285,11 @@ public class StoreHeader : Panel
         PixelTheme.Crisp(g);
         g.Clear(PixelTheme.Sky);
 
-        // awning
         int stripe = 44, awH = 46;
         for (int x = 0, i = 0; x < Width; x += stripe, i++)
         {
             using var b = new SolidBrush(i % 2 == 0 ? PixelTheme.Red : Color.White);
             g.FillRectangle(b, x, 0, stripe, awH);
-            // scalloped bottom made of pixel steps
             using var b2 = new SolidBrush(i % 2 == 0 ? PixelTheme.Red : Color.White);
             g.FillRectangle(b2, x + 6, awH, stripe - 12, 6);
             g.FillRectangle(b2, x + 12, awH + 6, stripe - 24, 6);
@@ -312,7 +297,6 @@ public class StoreHeader : Panel
         using var ink = new SolidBrush(PixelTheme.Ink);
         g.FillRectangle(ink, 0, awH - 3, Width, 3);
 
-        // sign board
         var sign = new Rectangle(16, awH + 14, Math.Max(300, Width / 2 - 20), Height - awH - 22);
         PixelTheme.Box(g, sign, PixelTheme.Wood, 6);
         using var f = PixelTheme.Pixel(18, FontStyle.Bold);
