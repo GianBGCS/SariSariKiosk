@@ -1,12 +1,10 @@
 using System.Globalization;
-using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using SariSariKiosk.Models;
 
 namespace SariSariKiosk.Data;
 
-/// <summary>Persists all data to %AppData%\SariSariKiosk\kiosk.db (SQLite).
-/// Auto-migrates the old data.json (renamed to data.json.bak) on first launch.</summary>
+/// <summary>Persists all data to %AppData%\SariSariKiosk\kiosk.db (SQLite).</summary>
 public class DataStore
 {
     public string StoreName { get; set; } = "Tindahan ni Ate Yesha";
@@ -17,22 +15,19 @@ public class DataStore
     static readonly string Dir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SariSariKiosk");
     static readonly string DbPath = Path.Combine(Dir, "kiosk.db");
-    static readonly string OldJsonPath = Path.Combine(Dir, "data.json");
 
     public static string ImagesDir => Path.Combine(Dir, "images");
 
-    // ---------- connection / schema ----------
+    // ---------- Setup & Schema ----------
 
     static SqliteConnection Open()
     {
         Directory.CreateDirectory(Dir);
         var conn = new SqliteConnection($"Data Source={DbPath}");
         conn.Open();
-        using (var pragma = conn.CreateCommand())
-        {
-            pragma.CommandText = "PRAGMA foreign_keys = ON;";
-            pragma.ExecuteNonQuery();
-        }
+        using var pragma = conn.CreateCommand();
+        pragma.CommandText = "PRAGMA foreign_keys = ON;";
+        pragma.ExecuteNonQuery();
         return conn;
     }
 
@@ -41,8 +36,7 @@ public class DataStore
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             CREATE TABLE IF NOT EXISTS Meta(Key TEXT PRIMARY KEY, Value TEXT);
-            CREATE TABLE IF NOT EXISTS Products(
-                Id TEXT PRIMARY KEY, Name TEXT NOT NULL, Price TEXT NOT NULL, ImageFile TEXT);
+            CREATE TABLE IF NOT EXISTS Products(Id TEXT PRIMARY KEY, Name TEXT NOT NULL, Price TEXT NOT NULL, ImageFile TEXT);
             CREATE TABLE IF NOT EXISTS Customers(Id TEXT PRIMARY KEY, Name TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS UtangEntries(
                 Id TEXT PRIMARY KEY, CustomerId TEXT NOT NULL, Date TEXT NOT NULL,
@@ -56,18 +50,14 @@ public class DataStore
                 Id TEXT PRIMARY KEY, SaleId TEXT NOT NULL, Name TEXT NOT NULL,
                 Price TEXT NOT NULL, Qty INTEGER NOT NULL,
                 FOREIGN KEY(SaleId) REFERENCES Sales(Id) ON DELETE CASCADE);
-            CREATE INDEX IF NOT EXISTS IX_Sales_Date ON Sales(Date);
-            CREATE INDEX IF NOT EXISTS IX_UtangEntries_Customer ON UtangEntries(CustomerId);
-            CREATE INDEX IF NOT EXISTS IX_SaleItems_Sale ON SaleItems(SaleId);
-        ";
+            CREATE INDEX IF NOT EXISTS IX_Sales_Date ON Sales(Date);";
         cmd.ExecuteNonQuery();
     }
 
-    // ---------- load ----------
+    // ---------- Load & Save ----------
 
     public static DataStore Load()
     {
-        Directory.CreateDirectory(Dir);
         var store = new DataStore();
         bool isNew = !File.Exists(DbPath);
 
@@ -76,27 +66,15 @@ public class DataStore
 
         if (isNew)
         {
-            bool migrated = false;
-            if (File.Exists(OldJsonPath))
-            {
-                try { migrated = TryMigrateJson(conn, store); }
-                catch { migrated = false; }
-            }
-            if (!migrated)
-            {
-                SeedDefaults(conn, store);
-            }
-            else
-            {
-                try { File.Move(OldJsonPath, OldJsonPath + ".bak", true); } catch { }
-            }
+            using var tx = conn.BeginTransaction();
+            foreach (var p in Defaults()) InsertProduct(conn, tx, p);
+            WriteMeta(conn, tx, store.StoreName, 0);
+            tx.Commit();
         }
 
         store.ReadAll(conn);
         return store;
     }
-
-    // ---------- save (bulk sync products / customers / utang entries) ----------
 
     public void Save()
     {
@@ -114,6 +92,7 @@ public class DataStore
 
             WriteMeta(conn, tx, StoreName, LastReceiptNo);
             foreach (var p in Products) InsertProduct(conn, tx, p);
+
             foreach (var c in Customers)
             {
                 InsertCustomer(conn, tx, c);
@@ -128,7 +107,7 @@ public class DataStore
         }
     }
 
-    // ---------- receipts / sales ----------
+    // ---------- Sales & Receipts ----------
 
     public int NextReceiptNo()
     {
@@ -137,8 +116,7 @@ public class DataStore
         {
             using var conn = Open();
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = "INSERT INTO Meta(Key,Value) VALUES('LastReceiptNo',$v) " +
-                              "ON CONFLICT(Key) DO UPDATE SET Value=$v";
+            cmd.CommandText = "INSERT INTO Meta(Key,Value) VALUES('LastReceiptNo',$v) ON CONFLICT(Key) DO UPDATE SET Value=$v";
             cmd.Parameters.AddWithValue("$v", LastReceiptNo.ToString(CultureInfo.InvariantCulture));
             cmd.ExecuteNonQuery();
         }
@@ -156,9 +134,8 @@ public class DataStore
             using (var cmd = conn.CreateCommand())
             {
                 cmd.Transaction = tx;
-                cmd.CommandText = @"INSERT INTO Sales
-                    (Id,ReceiptNo,Date,Total,Cash,Change,PaymentType,CustomerName,Note)
-                    VALUES($id,$n,$d,$t,$c,$ch,$p,$cn,$no)";
+                cmd.CommandText = @"INSERT INTO Sales(Id,ReceiptNo,Date,Total,Cash,Change,PaymentType,CustomerName,Note)
+                                    VALUES($id,$n,$d,$t,$c,$ch,$p,$cn,$no)";
                 cmd.Parameters.AddWithValue("$id", sale.Id);
                 cmd.Parameters.AddWithValue("$n", sale.ReceiptNo);
                 cmd.Parameters.AddWithValue("$d", sale.Date.ToString("o", CultureInfo.InvariantCulture));
@@ -175,8 +152,7 @@ public class DataStore
             {
                 using var cmd = conn.CreateCommand();
                 cmd.Transaction = tx;
-                cmd.CommandText = @"INSERT INTO SaleItems(Id,SaleId,Name,Price,Qty)
-                                    VALUES($id,$s,$n,$p,$q)";
+                cmd.CommandText = @"INSERT INTO SaleItems(Id,SaleId,Name,Price,Qty) VALUES($id,$s,$n,$p,$q)";
                 cmd.Parameters.AddWithValue("$id", Guid.NewGuid().ToString("N"));
                 cmd.Parameters.AddWithValue("$s", sale.Id);
                 cmd.Parameters.AddWithValue("$n", it.Name ?? "");
@@ -187,10 +163,7 @@ public class DataStore
 
             tx.Commit();
         }
-        catch (Exception ex)
-        {
-            MessageBox.Show("Failed to record sale:\n" + ex.Message);
-        }
+        catch (Exception ex) { MessageBox.Show("Failed to record sale:\n" + ex.Message); }
     }
 
     public List<SaleRecord> GetSales(DateTime from, DateTime to)
@@ -231,8 +204,7 @@ public class DataStore
         if (list.Count > 0)
         {
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = @"SELECT SaleId,Name,Price,Qty FROM SaleItems
-                                WHERE SaleId IN (SELECT Id FROM Sales WHERE Date >= $f AND Date <= $t)";
+            cmd.CommandText = @"SELECT SaleId,Name,Price,Qty FROM SaleItems WHERE SaleId IN (SELECT Id FROM Sales WHERE Date >= $f AND Date <= $t)";
             cmd.Parameters.AddWithValue("$f", fromIso);
             cmd.Parameters.AddWithValue("$t", toIso);
             using var r = cmd.ExecuteReader();
@@ -249,19 +221,17 @@ public class DataStore
                 }
             }
         }
-
         return list;
     }
 
-    // ---------- row helpers ----------
+    // ---------- Private Helpers ----------
 
     static void WriteMeta(SqliteConnection conn, SqliteTransaction tx, string storeName, int lastNo)
     {
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
-        cmd.CommandText =
-            "INSERT INTO Meta(Key,Value) VALUES('StoreName',$s) ON CONFLICT(Key) DO UPDATE SET Value=$s;" +
-            "INSERT INTO Meta(Key,Value) VALUES('LastReceiptNo',$n) ON CONFLICT(Key) DO UPDATE SET Value=$n;";
+        cmd.CommandText = "INSERT INTO Meta(Key,Value) VALUES('StoreName',$s) ON CONFLICT(Key) DO UPDATE SET Value=$s;" +
+                          "INSERT INTO Meta(Key,Value) VALUES('LastReceiptNo',$n) ON CONFLICT(Key) DO UPDATE SET Value=$n;";
         cmd.Parameters.AddWithValue("$s", storeName ?? "");
         cmd.Parameters.AddWithValue("$n", lastNo.ToString(CultureInfo.InvariantCulture));
         cmd.ExecuteNonQuery();
@@ -313,13 +283,7 @@ public class DataStore
             using var r = cmd.ExecuteReader();
             while (r.Read())
             {
-                Products.Add(new Product
-                {
-                    Id = r.GetString(0),
-                    Name = r.GetString(1),
-                    Price = decimal.Parse(r.GetString(2), CultureInfo.InvariantCulture),
-                    ImageFile = r.IsDBNull(3) ? "" : r.GetString(3)
-                });
+                Products.Add(new Product { Id = r.GetString(0), Name = r.GetString(1), Price = decimal.Parse(r.GetString(2), CultureInfo.InvariantCulture), ImageFile = r.IsDBNull(3) ? "" : r.GetString(3) });
             }
         }
 
@@ -327,8 +291,7 @@ public class DataStore
         {
             cmd.CommandText = "SELECT Id,Name FROM Customers ORDER BY Name COLLATE NOCASE";
             using var r = cmd.ExecuteReader();
-            while (r.Read())
-                Customers.Add(new Customer { Id = r.GetString(0), Name = r.GetString(1) });
+            while (r.Read()) Customers.Add(new Customer { Id = r.GetString(0), Name = r.GetString(1) });
         }
 
         using (var cmd = conn.CreateCommand())
@@ -338,14 +301,16 @@ public class DataStore
             var byId = Customers.ToDictionary(c => c.Id);
             while (r.Read())
             {
-                if (!byId.TryGetValue(r.GetString(1), out var cust)) continue;
-                cust.Entries.Add(new UtangEntry
+                if (byId.TryGetValue(r.GetString(1), out var cust))
                 {
-                    Id = r.GetString(0),
-                    Date = DateTime.Parse(r.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                    Note = r.IsDBNull(3) ? "" : r.GetString(3),
-                    Amount = decimal.Parse(r.GetString(4), CultureInfo.InvariantCulture)
-                });
+                    cust.Entries.Add(new UtangEntry
+                    {
+                        Id = r.GetString(0),
+                        Date = DateTime.Parse(r.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                        Note = r.IsDBNull(3) ? "" : r.GetString(3),
+                        Amount = decimal.Parse(r.GetString(4), CultureInfo.InvariantCulture)
+                    });
+                }
             }
         }
 
@@ -362,93 +327,47 @@ public class DataStore
         }
     }
 
-    // ---------- migration / seeding ----------
-
-    static bool TryMigrateJson(SqliteConnection conn, DataStore target)
-    {
-        try
-        {
-            var json = File.ReadAllText(OldJsonPath);
-            var old = JsonSerializer.Deserialize<DataStore>(json);
-            if (old == null) return false;
-
-            using var tx = conn.BeginTransaction();
-            WriteMeta(conn, tx, old.StoreName, old.LastReceiptNo);
-
-            foreach (var p in old.Products)
-            {
-                if (string.IsNullOrEmpty(p.Id)) p.Id = Guid.NewGuid().ToString("N");
-                InsertProduct(conn, tx, p);
-            }
-            foreach (var c in old.Customers)
-            {
-                if (string.IsNullOrEmpty(c.Id)) c.Id = Guid.NewGuid().ToString("N");
-                InsertCustomer(conn, tx, c);
-                foreach (var e in c.Entries)
-                {
-                    if (string.IsNullOrEmpty(e.Id)) e.Id = Guid.NewGuid().ToString("N");
-                    InsertUtangEntry(conn, tx, c.Id, e);
-                }
-            }
-            tx.Commit();
-
-            target.StoreName = old.StoreName;
-            target.LastReceiptNo = old.LastReceiptNo;
-            return true;
-        }
-        catch { return false; }
-    }
-
-    static void SeedDefaults(SqliteConnection conn, DataStore target)
-    {
-        var prods = Defaults();
-        using var tx = conn.BeginTransaction();
-        foreach (var p in prods) InsertProduct(conn, tx, p);
-        WriteMeta(conn, tx, target.StoreName, 0);
-        tx.Commit();
-    }
-
     static List<Product> Defaults() => new()
     {
-        new() { Name = "Mentos",                   Price = 3m,   ImageFile = "mentos.png" },
-        new() { Name = "Pancit Canton",            Price = 16m,  ImageFile = "lucky_me_pancit_canton.png" },
-        new() { Name = "Ligo Sardines",            Price = 25m,  ImageFile = "ligo_sardines.png" },
-        new() { Name = "Argentina Corned Beef",    Price = 38m,  ImageFile = "argentina_corned_beef.png" },
-        new() { Name = "Century Tuna",             Price = 35m,  ImageFile = "century_tuna.png" },
-        new() { Name = "Kopiko",                   Price = 2m,   ImageFile = "kopiko.png" },
-        new() { Name = "Bear Brand",               Price = 30m,  ImageFile = "bear_brand.png" },
-        new() { Name = "Asin (Salt)",              Price = 10m,  ImageFile = "salt.png" },
-        new() { Name = "Paminta (Pepper)",         Price = 5m,   ImageFile = "pepper.png" },
-        new() { Name = "Mantika",                  Price = 15m,  ImageFile = "cooking_oil.png" },
-        new() { Name = "Silver Swan Toyo",         Price = 12m,  ImageFile = "silver_swan_soy_sauce.png" },
-        new() { Name = "Datu Puti Suka",           Price = 12m,  ImageFile = "datu_puti_vinegar.png" },
-        new() { Name = "Palmolive",                Price = 8m,   ImageFile = "palmolive.png" },
-        new() { Name = "Surf",                     Price = 9m,   ImageFile = "surf.png" },
-        new() { Name = "Safeguard",                Price = 25m,  ImageFile = "safeguard.png" },
-        new() { Name = "Ajinomoto",                Price = 5m,   ImageFile = "ajinomoto.png" },
-        new() { Name = "Ariel",                    Price = 8m,   ImageFile = "ariel.png" },
-        new() { Name = "C2 Apple Green Tea",       Price = 20m,  ImageFile = "c2_apple.png" },
-        new() { Name = "Chippy",                   Price = 10m,  ImageFile = "chippy.png" },
-        new() { Name = "Coca-Cola",                Price = 20m,  ImageFile = "coca_cola.png" },
-        new() { Name = "Colgate",                  Price = 20m,  ImageFile = "colgate.png" },
-        new() { Name = "Downy",                    Price = 8m,   ImageFile = "downy.png" },
-        new() { Name = "Fudgee Barr",              Price = 10m,  ImageFile = "fudgee_barr.png" },
-        new() { Name = "Hansel Mocha Sandwich",    Price = 10m,  ImageFile = "hansel.png" },
-        new() { Name = "Head & Shoulders",         Price = 10m,  ImageFile = "head_and_shoulders.png" },
-        new() { Name = "Knorr Sinigang Mix",       Price = 15m,  ImageFile = "knorr_sinigang.png" },
-        new() { Name = "Magic Flakes",             Price = 10m,  ImageFile = "magic_flakes.png" },
-        new() { Name = "Magic Sarap",              Price = 5m,   ImageFile = "magic_sarap.png" },
-        new() { Name = "Mama Sita's",              Price = 10m,  ImageFile = "mama_sitas.png" },
-        new() { Name = "Mang Tomas Lechon Sauce",  Price = 25m,  ImageFile = "mang_tomas.png" },
-        new() { Name = "Marlboro",                 Price = 13m,  ImageFile = "marlboro.png" },
-        new() { Name = "Nips",                     Price = 10m,  ImageFile = "nips.png" },
-        new() { Name = "Nova Multigrain Snacks",   Price = 20m,  ImageFile = "nova.png" },
-        new() { Name = "Presto Creams",            Price = 10m,  ImageFile = "presto_creams.png" },
-        new() { Name = "RC Cola",                  Price = 20m,  ImageFile = "rc_cola.png" },
-        new() { Name = "Red Horse Beer",           Price = 75m,  ImageFile = "red_horse.png" },
-        new() { Name = "SkyFlakes Crackers",       Price = 10m,  ImageFile = "skyflakes.png" },
-        new() { Name = "Sprite",                   Price = 20m,  ImageFile = "sprite.png" },
-        new() { Name = "UFC Banana Ketchup",       Price = 25m,  ImageFile = "ufc_banana_ketchup.png" },
-        new() { Name = "Zonrox Original",          Price = 25m,  ImageFile = "zonrox.png" },
+        new() { Name = "Mentos", Price = 3m, ImageFile = "mentos.png" },
+        new() { Name = "Pancit Canton", Price = 16m, ImageFile = "lucky_me_pancit_canton.png" },
+        new() { Name = "Ligo Sardines", Price = 25m, ImageFile = "ligo_sardines.png" },
+        new() { Name = "Argentina Corned Beef", Price = 38m, ImageFile = "argentina_corned_beef.png" },
+        new() { Name = "Century Tuna", Price = 35m, ImageFile = "century_tuna.png" },
+        new() { Name = "Kopiko", Price = 2m, ImageFile = "kopiko.png" },
+        new() { Name = "Bear Brand", Price = 30m, ImageFile = "bear_brand.png" },
+        new() { Name = "Asin (Salt)", Price = 10m, ImageFile = "salt.png" },
+        new() { Name = "Paminta (Pepper)", Price = 5m, ImageFile = "pepper.png" },
+        new() { Name = "Mantika", Price = 15m, ImageFile = "cooking_oil.png" },
+        new() { Name = "Silver Swan Toyo", Price = 12m, ImageFile = "silver_swan_soy_sauce.png" },
+        new() { Name = "Datu Puti Suka", Price = 12m, ImageFile = "datu_puti_vinegar.png" },
+        new() { Name = "Palmolive", Price = 8m, ImageFile = "palmolive.png" },
+        new() { Name = "Surf", Price = 9m, ImageFile = "surf.png" },
+        new() { Name = "Safeguard", Price = 25m, ImageFile = "safeguard.png" },
+        new() { Name = "Ajinomoto", Price = 5m, ImageFile = "ajinomoto.png" },
+        new() { Name = "Ariel", Price = 8m, ImageFile = "ariel.png" },
+        new() { Name = "C2 Apple Green Tea", Price = 20m, ImageFile = "c2_apple.png" },
+        new() { Name = "Chippy", Price = 10m, ImageFile = "chippy.png" },
+        new() { Name = "Coca-Cola", Price = 20m, ImageFile = "coca_cola.png" },
+        new() { Name = "Colgate", Price = 20m, ImageFile = "colgate.png" },
+        new() { Name = "Downy", Price = 8m, ImageFile = "downy.png" },
+        new() { Name = "Fudgee Barr", Price = 10m, ImageFile = "fudgee_barr.png" },
+        new() { Name = "Hansel Mocha Sandwich", Price = 10m, ImageFile = "hansel.png" },
+        new() { Name = "Head & Shoulders", Price = 10m, ImageFile = "head_and_shoulders.png" },
+        new() { Name = "Knorr Sinigang Mix", Price = 15m, ImageFile = "knorr_sinigang.png" },
+        new() { Name = "Magic Flakes", Price = 10m, ImageFile = "magic_flakes.png" },
+        new() { Name = "Magic Sarap", Price = 5m, ImageFile = "magic_sarap.png" },
+        new() { Name = "Mama Sita's", Price = 10m, ImageFile = "mama_sitas.png" },
+        new() { Name = "Mang Tomas Lechon Sauce", Price = 25m, ImageFile = "mang_tomas.png" },
+        new() { Name = "Marlboro", Price = 13m, ImageFile = "marlboro.png" },
+        new() { Name = "Nips", Price = 10m, ImageFile = "nips.png" },
+        new() { Name = "Nova Multigrain Snacks", Price = 20m, ImageFile = "nova.png" },
+        new() { Name = "Presto Creams", Price = 10m, ImageFile = "presto_creams.png" },
+        new() { Name = "RC Cola", Price = 20m, ImageFile = "rc_cola.png" },
+        new() { Name = "Red Horse Beer", Price = 75m, ImageFile = "red_horse.png" },
+        new() { Name = "SkyFlakes Crackers", Price = 10m, ImageFile = "skyflakes.png" },
+        new() { Name = "Sprite", Price = 20m, ImageFile = "sprite.png" },
+        new() { Name = "UFC Banana Ketchup", Price = 25m, ImageFile = "ufc_banana_ketchup.png" },
+        new() { Name = "Zonrox Original", Price = 25m, ImageFile = "zonrox.png" },
     };
 }
