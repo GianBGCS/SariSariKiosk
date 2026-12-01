@@ -8,6 +8,7 @@ public partial class MainForm : Form
 {
     DataStore _store;
     readonly List<CartItem> _cart = new();
+    readonly CheckoutService _checkoutService;
     string _cash = "";
 
     public MainForm()
@@ -18,6 +19,7 @@ public partial class MainForm : Form
         if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
         _store = DataStore.Load();
+        _checkoutService = new CheckoutService(_store);
         _header.StoreName = _store.StoreName;
 
         PopulateBills();
@@ -258,32 +260,33 @@ public partial class MainForm : Form
         }
     }
 
-    // ---------- pay / credit (now record sale rows) ----------
+    // ---------- pay / credit (OOP Updated) ----------
 
     void Pay()
     {
         if (_cart.Count == 0) { MessageBox.Show("The cart is empty.", "Pay"); return; }
-        decimal total = Total(), cash = Cash();
-        if (cash < total)
+        decimal cash = Cash();
+
+        if (cash < Total())
         {
-            MessageBox.Show($"Short by {PixelTheme.Peso(total - cash)}.", "Pay");
+            MessageBox.Show($"Short by {PixelTheme.Peso(Total() - cash)}.", "Pay");
             return;
         }
-        decimal change = cash - total;
-        int no = _store.NextReceiptNo();
 
-        _store.RecordSale(new SaleRecord
+        // 1. Create the CashTransaction (Derived Class)
+        var tx = new CashTransaction
         {
-            ReceiptNo = no,
-            Total = total,
-            Cash = cash,
-            Change = change,
-            PaymentType = "Cash",
-            Items = _cart.Select(c => new SaleItemRecord { Name = c.Name, Price = c.Price, Qty = c.Qty }).ToList()
-        });
+            Items = _cart,
+            Cash = cash
+        };
 
-        string text = ReceiptBuilder.Build(_store.StoreName, no, _cart, total, cash, change);
+        // 2. Pass it to the service to process (Polymorphism)
+        var sale = _checkoutService.Checkout(tx);
+
+        // 3. Show receipt
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, sale.Cash, sale.Change);
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
+
         NewTransaction();
     }
 
@@ -293,30 +296,23 @@ public partial class MainForm : Form
         using var d = new EntryDialog("ADD TO CREDIT", _store.Customers.Select(c => c.Name), true, false, false);
         if (d.ShowDialog(this) != DialogResult.OK) return;
 
-        decimal total = Total();
-        string name = d.CustomerName;
-        var cust = _store.Customers.FirstOrDefault(c => c.Name.Equals(name, StringComparison.CurrentCultureIgnoreCase));
-        if (cust == null) { cust = new Customer { Name = name }; _store.Customers.Add(cust); }
-
         string note = string.Join(", ", _cart.Select(c => $"{c.Qty}x {c.Name}"));
-        cust.Entries.Add(new UtangEntry { Amount = total, Note = note });
-        _store.Save();
 
-        int no = _store.NextReceiptNo();
-        _store.RecordSale(new SaleRecord
+        // 1. Create the CreditTransaction (Derived Class)
+        var tx = new CreditTransaction
         {
-            ReceiptNo = no,
-            Total = total,
-            Cash = 0,
-            Change = 0,
-            PaymentType = "Credit",
-            CustomerName = cust.Name,
-            Note = note,
-            Items = _cart.Select(c => new SaleItemRecord { Name = c.Name, Price = c.Price, Qty = c.Qty }).ToList()
-        });
+            Items = _cart,
+            CustomerName = d.CustomerName,
+            Note = note
+        };
 
-        string text = ReceiptBuilder.Build(_store.StoreName, no, _cart, total, 0, 0, $"Customer: {cust.Name}");
+        // 2. Pass it to the service to process (Polymorphism)
+        var sale = _checkoutService.Checkout(tx);
+
+        // 3. Show receipt
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, 0, 0, $"Customer: {sale.CustomerName}");
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
+
         NewTransaction();
     }
 }

@@ -11,6 +11,9 @@
     <Compile Update="UI\PriceForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Update="UI\SalesHistoryForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="UI\UtangForm.cs">
       <SubType>Form</SubType>
     </Compile>
