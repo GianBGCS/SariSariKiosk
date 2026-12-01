@@ -1,6 +1,6 @@
+using System.ComponentModel;
 using SariSariKiosk.Data;
 using SariSariKiosk.Models;
-using System.ComponentModel;
 
 namespace SariSariKiosk.UI;
 
