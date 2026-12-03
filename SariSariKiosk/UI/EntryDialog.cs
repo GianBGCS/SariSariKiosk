@@ -24,7 +24,6 @@ public class EntryDialog : Form
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = MinimizeBox = false;
         BackColor = PixelTheme.Wood;
-        ClientSize = new Size(420, 40 + (askName ? 62 : 0) + (askAmount ? 62 : 0) + (askNote ? 62 : 0) + 70);
 
         int y = 16;
         var title1 = new Label { Text = title, Font = PixelTheme.Pixel(11, FontStyle.Bold), ForeColor = PixelTheme.Yellow, AutoSize = true, Location = new Point(16, y) };
@@ -62,7 +61,6 @@ public class EntryDialog : Form
         cancel.Click += (_, _) => { DialogResult = DialogResult.Cancel; Close(); };
         Controls.Add(ok); Controls.Add(cancel);
         ClientSize = new Size(420, y + 60);
-        AcceptButton = null;
         KeyPreview = true;
         KeyDown += (_, e) => { if (e.KeyCode == Keys.Enter) Accept(); if (e.KeyCode == Keys.Escape) Close(); };
     }

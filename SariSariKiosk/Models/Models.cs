@@ -14,6 +14,13 @@ public class CartItem
     public decimal Price { get; set; }
     public int Qty { get; set; }
     public decimal Total => Price * Qty;
+
+    public CartItem(string name, decimal price, int qty = 0)
+    {
+        Name = name;
+        Price = price;
+        Qty = qty;
+    }
 }
 
 public class UtangEntry

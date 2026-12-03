@@ -83,7 +83,7 @@ public partial class MainForm : Form
             }
         };
 
-        _btnExact.Click += (_, _) => { _cash = Total().ToString("0.##"); _cashBox.Text = _cash; Refresh_(); };
+        _btnExact.Click += (_, _) => { _cash = Total().ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); _cashBox.Text = _cash; Refresh_(); };
         _btnClearCash.Click += (_, _) => { _cash = ""; _cashBox.Text = _cash; Refresh_(); };
         _btnPay.Click += (_, _) => Pay();
         _btnCredit.Click += (_, _) => PutOnTab();
@@ -164,7 +164,7 @@ public partial class MainForm : Form
     void AddToCart(Product p)
     {
         var item = _cart.FirstOrDefault(c => c.Name == p.Name && c.Price == p.Price);
-        if (item == null) _cart.Add(item = new CartItem { Name = p.Name, Price = p.Price, Qty = 0 });
+        if (item == null) _cart.Add(item = new CartItem(p.Name, p.Price));
         item.Qty++;
         Refresh_(_cart.IndexOf(item));
     }
@@ -274,17 +274,13 @@ public partial class MainForm : Form
         }
 
         // 1. Create the CashTransaction (Derived Class)
-        var tx = new CashTransaction
-        {
-            Items = _cart,
-            Cash = cash
-        };
+        var tx = new CashTransaction(_cart, cash);
 
         // 2. Pass it to the service to process (Polymorphism)
         var sale = _checkoutService.Checkout(tx);
 
         // 3. Show receipt
-        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, sale.Cash, sale.Change);
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, tx.Items, sale.Total, sale.Cash, sale.Change);
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
 
         NewTransaction();
@@ -299,18 +295,13 @@ public partial class MainForm : Form
         string note = string.Join(", ", _cart.Select(c => $"{c.Qty}x {c.Name}"));
 
         // 1. Create the CreditTransaction (Derived Class)
-        var tx = new CreditTransaction
-        {
-            Items = _cart,
-            CustomerName = d.CustomerName,
-            Note = note
-        };
+        var tx = new CreditTransaction(_cart, d.CustomerName, note);
 
         // 2. Pass it to the service to process (Polymorphism)
         var sale = _checkoutService.Checkout(tx);
 
         // 3. Show receipt
-        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, _cart, sale.Total, 0, 0, $"Customer: {sale.CustomerName}");
+        string text = ReceiptBuilder.Build(_store.StoreName, sale.ReceiptNo, tx.Items, sale.Total, 0, 0, $"Customer: {sale.CustomerName}");
         using (var f = new ReceiptForm(text)) f.ShowDialog(this);
 
         NewTransaction();

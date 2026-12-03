@@ -65,6 +65,10 @@ public partial class PriceForm : Form
         {
             MessageBox.Show("An item has no name."); return;
         }
+        if (_list.Any(p => p.Price <= 0))
+        {
+            MessageBox.Show("Every item needs a price greater than zero."); return;
+        }
         _store.Products = _list.ToList();
         _store.Save();
         DialogResult = DialogResult.OK;
